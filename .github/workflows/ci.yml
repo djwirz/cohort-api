@@ -53,14 +53,14 @@ jobs:
         if: steps.guard.outputs.skip != 'true'
         with:
           distribution: temurin
-          java-version: 25 # ADR 0002 (proposed); must equal CLAUDE.md and the pom
+          java-version: 21 # ADR 0002; must equal CLAUDE.md and the pom
           cache: maven
       - name: Gate
         if: steps.guard.outputs.skip != 'true'
         run: ./mvnw -B -ntp verify
 
-  # Needs Docker (Testcontainers, ADR 0007). Added by slice J1-9, only if Dan accepts
-  # ADR 0007 option B. Join this job to `required.needs` when it exists.
+  # `integration` job (Testcontainers on PostgreSQL, ADR 0007): added by Dan with slice
+  # J1-9, a workflow edit. Join it to `required.needs` when it exists.
 
   required:
     name: CI required
