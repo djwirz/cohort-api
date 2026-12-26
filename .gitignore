@@ -1,0 +1,28 @@
+.DS_Store
+.env
+.env.*
+*.pem
+*.key
+
+# Java / Maven
+target/
+*.class
+*.log
+hs_err_pid*
+.mvn/.cache/
+# the wrapper jar is NOT ignored once J1-2 adds it; .mvn/wrapper/ is committed
+
+# Cohort download (ADR 0005): fetched and verified at build time, never committed
+.cohort/
+cohort-data/
+*.tar.gz
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+.factorypath
+.claude/settings.local.json

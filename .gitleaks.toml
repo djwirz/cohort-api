@@ -1,0 +1,5 @@
+# gitleaks config: the default rules, no allowlist. The data is synthetic and holds no secrets.
+title = "cohort-api"
+
+[extend]
+useDefault = true
