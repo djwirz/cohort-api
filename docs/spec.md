@@ -28,7 +28,7 @@ Synthetic data only. No employer data, names or code.
 | `GET /fhir/{Condition,Observation,MedicationRequest,Encounter}?patient=` | search by patient | J1-5 |
 | `POST /eligibility` | payer answer, per Coverage Check's `docs/mock-payer.md` and its ADR 0009 | J1-7 |
 
-**What `/eligibility` is.** It is the payer eligibility check: in the real world an X12 270 request and 271 response between a provider and a payer, and in FHIR a `CoverageEligibilityRequest` and `CoverageEligibilityResponse`. Here it is a plain answerer: it reads `members.json` for the member's coverage period and state and answers "is this member covered on this date?" in a FHIR-shaped response, plus the mock-payer JSON body Coverage Check already speaks. It is **not** a second simulated payer: Coverage Check owns the mock payer with its limits and faults. (Whether the FHIR-shaped response is `CoverageEligibilityResponse` or only the JSON body is for J1-7 to decide in its issue.)
+**What `/eligibility` is.** It is the payer eligibility check: in the real world an X12 270 request and 271 response between a provider and a payer, and in FHIR a `CoverageEligibilityRequest` and `CoverageEligibilityResponse`. Here it is a plain answerer: it reads `members.json` for the member's coverage period and state and answers "is this member covered on this date?" in a FHIR-shaped response, plus the mock-payer JSON body Coverage Check already speaks. It is **not** a second simulated payer: Coverage Check owns the mock payer with its limits and faults. **Decided (Dan):** it returns a minimal-subset FHIR `CoverageEligibilityResponse` (HAPI models it), not only the mock-payer JSON body. The JSON body of Coverage Check's protocol stays available, so Coverage Check can still call it; J1-7's contract table covers both shapes.
 
 Eligibility body, results (`active`, `inactive`, `member_not_found`, `multiple_matches`), error table and idempotency rules are **copied by reference, not restated**: the contract test table in J1-7 is the executable form. Open: key-reuse behaviour if the mock-payer doc is unclear (J1-7 stops and asks).
 
@@ -60,10 +60,10 @@ Form per the fleet contract: Goal, Done when, Area, Size (words), Depends on, Ne
 - **J1-4 Store, loader, and Patient read and search.** Flyway migrations (plain SQL, both H2 and PostgreSQL), a loader that fills the tables from the verified bundles, then Patient read and search through HAPI resource providers; found, not found, FHIR error body; capability says read-only. Medium; split store and loader from the endpoints if large. Depends on J1-3 (or a fixture) and J1-2. Safe.
 - **J1-5 Clinical resources by patient.** Counts match `synthetic-cohort check` for the same bundles (stated as words in a comment, not copied figures); the hand-written instruction text appears as data and is never interpreted. Medium; split by resource if large. Depends on J1-4. Safe.
 - **J1-6 Startup integrity check.** Refuse to start if the data does not match the manifest, naming the file. Small. Depends on J1-3. Safe.
-- **J1-7 Payer eligibility endpoint.** Contract test table for every `result` and every error status except fault-injection ones. Medium. Depends on J1-3. Needs from Dan: one line confirming it is a plain answerer. Safe after that.
+- **J1-7 Payer eligibility endpoint.** Contract test table for every `result` and every error status except fault-injection ones. Medium. Depends on J1-3. Returns a minimal `CoverageEligibilityResponse` plus the mock-payer JSON (see §3). Needs from Dan: nothing (decided). Safe.
 - **J1-8 Observability and a container.** Probes, OpenTelemetry (off by default, env-configured, in-memory exporter in the test), structured logs; an image built without a Docker daemon (Jib, or buildpacks in CI only). Medium; split probes and logs from the image. **Image publish and any workflow are Dan's.** Depends on J1-4.
 - **J1-9 Testcontainers integration against PostgreSQL.** The `integration` Maven profile runs the store and endpoint tests on real PostgreSQL; its own CI job, in `CI required`'s `needs:`. Small. The CI job is a workflow edit, so **Dan applies it**; the test code is safe. Depends on J1-4.
-- **J1-10 Java MCP server (idea).** Which tools, what it adds next to the Python server in fhir-over-mcp, Spring AI versus the MCP Java SDK versus LangChain4j. **Stops for Dan** (design).
+- **J1-10 Java MCP server (OPTIONAL, later, after J1-7, not on the critical path; part of Dan's AI layer).** Which tools, what it adds next to the Python server in fhir-over-mcp, Spring AI versus the MCP Java SDK versus LangChain4j. **Stops for Dan** (design).
 - **J1-11 Move to Spring Boot 4.2.** The upgrade story for ADR-0002: bump Boot, check HAPI on it, write a superseding ADR or record the failure honestly. Small to medium. Runs when HAPI ships a release built on Boot 4.1 or later, or when Dan says. **Stops for Dan** (version change).
 - **J1-12 docker compose for the app and PostgreSQL.** Compose file and a README run section; the compose smoke test is CI-only. Small. Depends on J1-4. Workflow edit, if any, is Dan's.
 - **Later:** Coverage Check adopts `/eligibility` as its payer (Dan decides; a slice in that repo); a Synthea contribution (not looked at).
@@ -92,7 +92,8 @@ Decided, with the ADR that records each:
 9. **MIT license kept.**
 10. **`/eligibility`:** a plain answerer (§3). Dan asked whether I know what it is; §3 says.
 
+Also decided (Dan, 2026-12-26): the pitch line stays; no market-skills section or scorer run; target rung stays at 3 and is revisited only if Coverage Check adopts the endpoint; J1-7 returns a FHIR `CoverageEligibilityResponse` (§3); J1-10 stays an optional later slice.
+
 Still open:
-- J1-7: FHIR `CoverageEligibilityResponse` or only the mock-payer JSON body (decided in the J1-7 issue).
-- `docs/artifact-spec.md` `[ask: ...]` items that remain (market-skills list from the scorer; who else uses it).
-- A1 (the night-shift image) and A2, J1-0a, J1-0b in other repos: not started.
+- AWS credit coverage: being researched by build-plan, J3 only; not a question for Dan.
+- A1 (the night-shift image), A2, J1-0a and J1-0b in other repos: not started.

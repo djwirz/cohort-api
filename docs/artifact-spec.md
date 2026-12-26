@@ -1,19 +1,9 @@
 # Artifact spec: cohort-api
 
-Written by Claude from the planning notes, then corrected with Dan's answers of 2026-12-26 (marked *Dan*). What is still a guess stays marked `[ask: ...]`; anything from memory or an unverified source is marked **verify**. Template: `ai-era-job-kit/templates/artifact-spec.md` (read, not edited).
+Written by Claude from the planning notes and Dan's answers of 2026-12-26 (marked *Dan*). Template: `ai-era-job-kit/templates/artifact-spec.md` (read, not edited). **verify** marks facts taken from memory or an unverified source.
 
 ## One line
-A Spring Boot service that serves a public synthetic patient cohort as read-only FHIR R4 and answers payer eligibility checks, built on the Java healthcare stack (HAPI FHIR, Spring). [ask: is this the five-second line you would say to a hiring manager?]
-
-## Market skills it proves
-[ask: the kit says to take these from `resume-score.json`; I did not run the scorer. Guess below, from the planning notes only.]
-- Java 21 (LTS, records; virtual threads in J2) and Spring Boot 4.0. [ask: **verify** against the scorer's top skills; I did not run it.]
-- HAPI FHIR and FHIR R4 (healthcare interoperability).
-- REST API design, OpenAPI, idempotency.
-- PostgreSQL, Flyway migrations, Testcontainers (CI).
-- Maven, JUnit 5, CI/CD (GitHub Actions).
-- Containers, Kubernetes and observability come from J3 (OpenTelemetry, Actuator probes), later.
-- AI/MCP tools: the later Java MCP server (J1-10). [ask: still wanted?]
+A Spring Boot service that serves a public synthetic patient cohort as read-only FHIR R4 and answers payer eligibility checks, built on the Java healthcare stack (HAPI FHIR, Spring).
 
 ## Problem and users
 - Who has the problem: developers of healthcare software who need realistic but harmless FHIR data and a payer to call, and Dan's own other projects (Coverage Check, fhir-over-mcp). Dan: it is mainly a way to poke at Java.
@@ -24,9 +14,9 @@ A Spring Boot service that serves a public synthetic patient cohort as read-only
 - Must have (draft, mirrors `docs/spec.md` slices):
   - Loads the pinned synthetic cohort and refuses to start if it does not match its manifest.
   - Read and search `Patient` and the clinical resources by patient, as FHIR R4, with a correct capability statement and `OperationOutcome` errors.
-  - `POST /eligibility`: the payer eligibility check (X12 270/271 in the real world, FHIR `CoverageEligibilityRequest`/`Response`). A plain answerer over `members.json`, matching Coverage Check's mock-payer protocol.
+  - `POST /eligibility`: the payer eligibility check (X12 270/271 in the real world, FHIR `CoverageEligibilityRequest`/`Response`). A plain answerer over `members.json`, matching Coverage Check's mock-payer protocol, and returning a minimal FHIR `CoverageEligibilityResponse`.
   - Gate green with no Docker; CI required check; ADRs.
-- Nice to have: Actuator probes and OpenTelemetry (J1-8); container image built without a Docker daemon; docker compose (J1-12); move to Boot 4.2 (J1-11); Java MCP server (J1-10); Kubernetes (J3).
+- Nice to have: Actuator probes and OpenTelemetry (J1-8); container image built without a Docker daemon; docker compose (J1-12); move to Boot 4.2 (J1-11); Optional, later: Java MCP server (J1-10, after J1-7, not on the critical path; part of Dan's AI layer); Kubernetes (J3).
 - Non-goals (on purpose): writes; real PHI of any kind; a failure-injecting payer (Coverage Check's mock payer does that); a hosted demo unless free and easy (Dan); the HAPI JPA server.
 
 ## Success metric
@@ -34,7 +24,7 @@ A Spring Boot service that serves a public synthetic patient cohort as read-only
 
 ## Constraints
 - Time: no timelines (planning rule); a backlog of slices.
-- Budget: none; free GitHub Actions only. No cloud account until J3, and not before a budget alarm. [ask: AWS credits unverified in the notes.]
+- Budget: none; free GitHub Actions only. No cloud account until J3, and not before a budget alarm. AWS credit coverage is being researched (J3 only).
 - Data: synthetic only, no employer data. Source is `djwirz/synthetic-cohort`, tags `v0.1.0` to `v0.3.0`.
 - Compliance: none beyond "no real data".
 - Hosting: none planned for J1; J3 decides.
@@ -49,7 +39,7 @@ A Spring Boot service that serves a public synthetic patient cohort as read-only
 - CI/CD: on every PR, `CI required` = secret scan + `./mvnw -B -ntp verify`. No deploy in J1.
 
 ## Depth target
-Current rung: 0 (nothing built) · Target rung: 3 (engineered). [ask: 4 (used) if Coverage Check adopts it as its payer?]
+Current rung: 0 (nothing built) · Target rung: 3 (engineered). Revisit only if Coverage Check actually adopts the endpoint.
 
 ## Build stack (in order)
 1. Planning PR #1 (this one): spec, ADRs, CLAUDE.md, CI skeleton.
