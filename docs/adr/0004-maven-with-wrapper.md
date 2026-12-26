@@ -1,6 +1,6 @@
 # ADR-0004: Maven with the wrapper
 
-- Status: proposed
+- Status: accepted (Dan, 2026-12-26)
 - Date: 2026-12-26
 
 ## Context
@@ -12,7 +12,7 @@ The runner runs one command as the gate and has a cold `~/.m2` per slice, 1800 M
 3. **Maven 4 (RC).** Not stable. Rejected.
 
 ## Decision
-Option 1. Gate: **`./mvnw -B -ntp verify`**, with the wrapper committed (`mvnw`, `mvnw.cmd`, `.mvn/wrapper/maven-wrapper.properties`; no JVM-side global Maven anywhere). `.mvn/jvm.config` sets `-Xmx768m`; Surefire uses `forkCount=1`. Unit tests only run in `verify`; Docker-needing tests are in a separate profile (ADR-0007).
+Option 1. Gate: **`./mvnw -B -ntp verify`**, with the wrapper committed (`mvnw`, `mvnw.cmd`, `.mvn/wrapper/maven-wrapper.properties`; no JVM-side global Maven anywhere). `.mvn/jvm.config` sets `-Xmx768m`; Surefire uses `forkCount=1`. The gate uses the `h2` Spring profile; Docker-needing tests are in a separate `integration` profile (ADR-0006, ADR-0007).
 
 ## Why
 It is the least moving parts for the runner, matches the stack employers use, and the `Gate:` line stays one short command.

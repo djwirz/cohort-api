@@ -1,6 +1,6 @@
 # ADR-0005: How the cohort is pinned and read
 
-- Status: proposed (**blocked on J1-0a and J1-0b in synthetic-cohort**; Dan decides the release workflow question)
+- Status: accepted (Dan, 2026-12-26: a release workflow in synthetic-cohort, always). Blocked in practice on J1-0a and J1-0b there
 - Date: 2026-12-26
 
 ## Context
@@ -13,9 +13,7 @@ The data lives in `djwirz/synthetic-cohort`: FHIR R4 bundles from Synthea (39 bu
 4. **Copy the data into this repo.** Fastest, but 23 MB of duplicated data that drifts from the source of truth. Rejected.
 
 ## Decision
-Proposed: **option 1**, with the version, URL and sha256 as properties in the pom, verified at build time (slice J1-3) and again at startup (J1-6). Until J1-0b is merged, J1-2 and J1-4 use a small hand-made fixture of two or three bundles in `src/test/resources` so they do not wait.
-
-If Dan would rather not add a release workflow to synthetic-cohort, option 2 with the **tag's archive hash recorded in the pom** works as the interim; J1-0b can be a manual `gh release create` instead of a workflow.
+**Option 1**, with a **release workflow in synthetic-cohort, always** (no manual `gh release create`): each `v*` tag publishes a Release carrying the asset and checksum. The version, URL and sha256 are properties in the pom, verified at build time (J1-3) and again at startup (J1-6). J1-0b (the workflow, the first Release for `v0.3.0`) is a workflow edit and a published release, so it stays with Dan or an interactive session. Until it is merged, J1-2 and the store slice use a small hand-made fixture of two or three bundles in `src/test/resources`.
 
 ## Why
 A checksum-pinned release asset is reproducible and cheap to verify, and it is the only option where the thing downloaded is exactly what `manifest.json` describes.

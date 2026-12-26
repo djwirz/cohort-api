@@ -2,11 +2,11 @@
 
 A Spring Boot and HAPI FHIR service that serves a public synthetic patient cohort read-only as FHIR R4 and answers payer eligibility checks from the cohort's `members.json`. The data is [synthetic-cohort](https://github.com/djwirz/synthetic-cohort) (Synthea-generated, no real people).
 
-**Status:** planning. Nothing is built: this repo holds the spec, the architecture decisions (all still *proposed*), and the CI skeleton. The first code slice is J1-2.
+**Status:** planning. Nothing is built: this repo holds the spec, the architecture decisions, and the CI skeleton. The first code slice is J1-2.
 
 - [docs/spec.md](docs/spec.md): what it will do, the slice plan, and the open questions
-- [docs/adr/](docs/adr/): decisions (Java and Spring Boot versions, HAPI FHIR compatibility, Maven, how the cohort is pinned, in-memory store, Testcontainers)
-- [docs/artifact-spec.md](docs/artifact-spec.md): a **draft** artifact spec, to be corrected by the owner
+- [docs/adr/](docs/adr/): decisions (Java 21 and Spring Boot 4.0, HAPI FHIR compatibility, Maven, how the cohort is pinned, PostgreSQL with an H2 profile for the unattended gate, Testcontainers in CI only)
+- [docs/artifact-spec.md](docs/artifact-spec.md): the artifact spec
 - [CLAUDE.md](CLAUDE.md): working rules, including for unattended sessions
 
 ## Why Java here

@@ -18,6 +18,6 @@ Option 1, in the kit's `adr.md` format (Status, Date, Context, Options considere
 Unattended sessions read `docs/adr/` to learn why the code looks the way it does, so the record has to live next to the code.
 
 ## Consequences
-- ADRs 0002 to 0007 are written as **proposed** in planning PR #1. Dan's answers in the PR change `Status` to `accepted` (or rewrite the ADR) before merge; merging is the acceptance. Nothing in `docs/spec.md` is final until its ADR is accepted.
+- ADRs 0002 to 0007 were written as **proposed** in planning PR #1; Dan's answers on 2026-12-26 made each `accepted` before merge, and the Status line says so. Merging is the acceptance. Nothing in `docs/spec.md` is final until its ADR is accepted.
 - A merged ADR is not rewritten. A new ADR supersedes it and the old one says "superseded by ADR-n". Typos and broken links are fixed in place.
 - A slice that would break an accepted ADR stops and asks.
