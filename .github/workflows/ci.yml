@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gitleaks:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_ENABLE_COMMENTS: "false"
+
+  build:
+    # The gate, the way the night-shift runner runs it: no Docker, no secrets.
+    # PLANNING PR ONLY: the Maven wrapper does not exist yet (slice J1-2 adds it), so this
+    # job reports that and passes. J1-2 deletes the `if [ ! -x ./mvnw ]` guard; a workflow
+    # edit is Dan's, so it will be a Dan step, not unattended work. Until then a green
+    # check here means "nothing to build", not "the build passes".
+    name: Build and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      MAVEN_OPTS: -Xmx768m
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: No build yet
+        id: guard
+        run: |
+          if [ ! -x ./mvnw ]; then
+            echo "::notice::No Maven wrapper yet (planning PR). Nothing to build."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        if: steps.guard.outputs.skip != 'true'
+        with:
+          distribution: temurin
+          java-version: 25 # ADR 0002 (proposed); must equal CLAUDE.md and the pom
+          cache: maven
+      - name: Gate
+        if: steps.guard.outputs.skip != 'true'
+        run: ./mvnw -B -ntp verify
+
+  # Needs Docker (Testcontainers, ADR 0007). Added by slice J1-9, only if Dan accepts
+  # ADR 0007 option B. Join this job to `required.needs` when it exists.
+
+  required:
+    name: CI required
+    if: always()
+    needs: [gitleaks, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fail if any needed job failed or was cancelled
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          for r in $RESULTS; do
+            case "$r" in
+              failure|cancelled) echo "needed job result: $r"; exit 1 ;;
+            esac
+          done
+      # No ready ping yet (repo contract §4): night-shift's PRs carry `via:night-shift`
+      # and skip it; add the ping for interactive `claude/` branches if Dan wants it.
