@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <!-- ADR 0002: Spring Boot 4.0.x. Open-source support ends 2026-12-31; see J1-11. -->
+    <version>4.0.11</version>
+    <relativePath/>
+  </parent>
+
+  <groupId>dev.djwirz</groupId>
+  <artifactId>cohort-api</artifactId>
+  <version>0.0.1-SNAPSHOT</version>
+  <name>cohort-api</name>
+  <description>Synthetic cohort as read-only FHIR R4, plus payer eligibility checks</description>
+
+  <properties>
+    <!-- ADR 0002: must equal CLAUDE.md and ci.yml -->
+    <java.version>21</java.version>
+  </properties>
+
+  <dependencies>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-web</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-actuator</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-maven-plugin</artifactId>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <configuration>
+          <!-- ADR 0004: one fork, small heap (the gate runs in an 1800 MB container) -->
+          <forkCount>1</forkCount>
+          <argLine>-Xmx768m</argLine>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+
+  <profiles>
+    <!-- ADR 0007: Docker-needing tests (Testcontainers on PostgreSQL) go here in J1-9.
+         Never part of the gate. Intentionally empty for now. -->
+    <profile>
+      <id>integration</id>
+    </profile>
+  </profiles>
+</project>

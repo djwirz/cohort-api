@@ -1,0 +1,2 @@
+# ADR 0006: the profile the gate runs on (in-process H2, no Docker, no network).
+# No datasource yet; the store arrives with J1-4.
