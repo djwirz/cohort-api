@@ -1,4 +1,4 @@
-# Dan-owned (night-shift never edits this file). Maven ecosystem is added with the pom (J1-2).
+# Dan-owned (night-shift never edits this file). Maven ecosystem added with the J1-2 skeleton.
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -8,3 +8,13 @@ updates:
     groups:
       github-actions:
         patterns: ["*"]
+  - package-ecosystem: maven
+    directory: /
+    schedule:
+      interval: monthly
+    # ADR 0002/0003: Spring Boot stays on 4.0.x and HAPI on 9.0.x until J1-11 moves it by ADR.
+    ignore:
+      - dependency-name: "org.springframework.boot:*"
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
+      - dependency-name: "ca.uhn.hapi.fhir:*"
+        update-types: ["version-update:semver-major"]
