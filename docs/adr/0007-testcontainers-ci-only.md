@@ -1,23 +1,23 @@
-# ADR-0007: Testcontainers, if used, runs only in a CI-only job
+# ADR-0007: Testcontainers, CI-only
 
-- Status: proposed (**Dan: wanted at all?**)
+- Status: accepted (Dan, 2026-12-26)
 - Date: 2026-12-26
 
 ## Context
-The night-shift runner gives its containers **no Docker socket and no privileged mode** and checks that in its own tests. So Testcontainers cannot run in the runner's gate. GitHub's `ubuntu-latest` runner has Docker. With an in-memory store (ADR-0006) there is no database to put in a container; the only thing a container test could do is boot the service image and call it.
+The night-shift runner gives its containers **no Docker socket and no privileged mode**, so Testcontainers cannot run in its gate. GitHub's `ubuntu-latest` runner has Docker. With Postgres as the store (ADR-0006) there is now a real thing to put in a container.
 
 ## Options considered
-1. **No Testcontainers.** Gate and CI are the same command. Nothing the runner cannot see.
-2. **Testcontainers in a separate `integration` Maven profile**, run by its own CI job that joins `CI required`'s `needs:`. One small class that starts the built image and calls `/actuator/health` and `/fhir/metadata`. Visible skill; the runner learns of breakage only through red CI, with one re-run.
-3. **Testcontainers in the default `verify`.** Breaks the gate in the runner. Rejected.
+1. **No Testcontainers.** Postgres only in compose; nothing proves the SQL on a real database in CI.
+2. **Testcontainers in a separate Maven profile (`integration`), run by its own CI job.** Visible skill; proves Postgres in CI.
+3. **Testcontainers in default `verify`.** Breaks the runner's gate. Rejected.
 
 ## Decision
-Proposed: **option 1 for now**, with option 2 as the optional slice J1-9 if Dan wants the skill visible. Either way: the gate runs `./mvnw -B -ntp verify` with no Docker, and the `integration` profile is never part of it.
+**Option 2**, "whatever works": the intent is good pieces, not speed. The gate (`./mvnw -B -ntp verify`) never needs Docker; `./mvnw -B -ntp verify -Pintegration` is the CI-only job, joined to `CI required`'s `needs:`.
 
 ## Why
-The runner cannot test what needs Docker, and nothing in this service needs a container to be tested correctly. Adding it only for show costs a workflow edit (Dan's) and one failure mode unattended sessions cannot see.
+It keeps the unattended gate Docker-free and still tests against real PostgreSQL where Docker exists.
 
 ## Consequences
-- If option 2 is chosen: the profile is `-Pintegration`, the CI job is added by Dan, and J1-9 is small and few.
-- J3's kind-in-CI check (manifests, curl against a local cluster) is a different CI job and does not need Testcontainers.
-- Revisit if the store becomes Postgres (supersedes ADR-0006).
+- The CI job is a workflow edit, so **Dan** adds it (slice J1-9). Until then the H2 profile is the only database test, and the gap is named in ADR-0006.
+- Integration slices should be few and small: the runner learns of a broken integration test only from red CI.
+- Testcontainers on a native image (J3) is unconfirmed; not planned here.
