@@ -1,7 +1,0 @@
-{
-  "resourceType": "Patient",
-  "id": "fixture-1",
-  "name": [{"family": "Testcase", "given": ["Ada"]}],
-  "gender": "female",
-  "birthDate": "1980-01-01"
-}

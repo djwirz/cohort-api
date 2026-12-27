@@ -20,7 +20,6 @@
   <properties>
     <!-- ADR 0002: must equal CLAUDE.md and ci.yml -->
     <java.version>21</java.version>
-    <hapi-fhir.version>9.0.1</hapi-fhir.version>
   </properties>
 
   <dependencies>
@@ -31,17 +30,6 @@
     <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-actuator</artifactId>
-    </dependency>
-    <!-- ADR 0003: HAPI structures + plain server module, no JPA, no starter -->
-    <dependency>
-      <groupId>ca.uhn.hapi.fhir</groupId>
-      <artifactId>hapi-fhir-structures-r4</artifactId>
-      <version>${hapi-fhir.version}</version>
-    </dependency>
-    <dependency>
-      <groupId>ca.uhn.hapi.fhir</groupId>
-      <artifactId>hapi-fhir-server</artifactId>
-      <version>${hapi-fhir.version}</version>
     </dependency>
     <dependency>
       <groupId>org.springframework.boot</groupId>
